@@ -297,8 +297,8 @@ resource "aws_security_group" "afterglow_private_k3s_sg" {
 
 # Public EC2 instance in the public subnet.
 resource "aws_instance" "afterglow_public_instance" {
-  ami                         = "ami-0c30b7300f5fb34cd"
-  key_name                    = "halloween-26"
+  ami                         = "ami-055a56fe6618ae3fe"
+  key_name                    = "shiloh"
   instance_type               = var.instance_type
   subnet_id                   = aws_subnet.afterglow_public_subnet.id
   vpc_security_group_ids      = [aws_security_group.afterglow_bastion_sg.id]
@@ -328,11 +328,11 @@ resource "aws_instance" "afterglow_public_instance" {
               sudo usermod -aG docker ubuntu
 
               # --- PULL AND RUN DOCKER CONTAINER ---
-              # Replace 'nginx:latest' with your target Docker image (e.g., username/repository:tag)
+              # Replace 'nginx:latest' with your target Docker image (e.g., mohdosmn2/repository:tag)
               
               sudo docker pull detronp/afterglow:latest
               
-              sudo docker run -d --name my_app --restart always -p 8000:8000 detronp/afterglow:latest
+              sudo docker run -d --name my_app --restart always -p 8080:8080 detronp/afterglow:latest
               EOF
 
   tags = merge(local.common_tags, {
@@ -340,4 +340,3 @@ resource "aws_instance" "afterglow_public_instance" {
     Type = "public"
   })
 }
-
