@@ -20,7 +20,7 @@ jobs:
   terraform:
     #change the runner to your self-hosted Linux runner if you are using a self-hosted runner. You can also use ubuntu-latest or macos-latest if you are using GitHub-hosted runners.
     #Trial
-    runs-on: [self-hosted, Linux, X64]
+    runs-on: [self-hosted, Linux, ARM64]
     env:
       TF_IN_AUTOMATION: true
       TF_INPUT: false
