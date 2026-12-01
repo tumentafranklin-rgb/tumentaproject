@@ -60,6 +60,12 @@ variable "instance_type" {
   default     = "t3.micro"
 }
 
+variable "key_name" {
+  description = "Name of an existing EC2 key pair used to SSH into the instances."
+  type        = string
+  default     = "shiloh"
+}
+
 locals {
   common_tags = {
     Project     = var.project_name
@@ -253,6 +259,14 @@ resource "aws_security_group" "afterglow_bastion_sg" {
     cidr_blocks = [var.trusted_ssh_cidr]
   }
 
+  ingress {
+    description = "Allow public access to the Afterglow application"
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   egress {
     description = "Allow all outbound traffic"
     from_port   = 0
@@ -297,8 +311,8 @@ resource "aws_security_group" "afterglow_private_k3s_sg" {
 
 # Public EC2 instance in the public subnet.
 resource "aws_instance" "afterglow_public_instance" {
-  ami                         = "ami-055a56fe6618ae3fe"
-  key_name                    = "shiloh"
+  ami                         = data.aws_ami.ubuntu_22_04.id
+  key_name                    = var.key_name
   instance_type               = var.instance_type
   subnet_id                   = aws_subnet.afterglow_public_subnet.id
   vpc_security_group_ids      = [aws_security_group.afterglow_bastion_sg.id]
@@ -313,7 +327,7 @@ resource "aws_instance" "afterglow_public_instance" {
               sudo apt-get install -y apt-transport-https ca-certificates curl software-properties-common gnupg lsb-release
 
               # --- INSTALL DOCKER ---
-              sudo mkdir -p /etc/at/keyrings
+              sudo mkdir -p /etc/apt/keyrings
               curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor --yes -o /etc/apt/keyrings/docker.gpg
               echo \
                 "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
